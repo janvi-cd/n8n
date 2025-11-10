@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Submission</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 flex items-center justify-center h-screen">
+  <div class="bg-white shadow-2xl rounded-2xl p-8 w-full max-w-md">
+    <h2 class="text-2xl font-semibold mb-6 text-center text-indigo-600">Submit Your Application</h2>
+    <form id="uploadForm" class="space-y-5">
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Name</label>
+        <input type="text" id="name" name="name" required
+          class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500" />
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Job Description</label>
+        <textarea id="jd" name="jd" rows="3" required
+          class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-indigo-500"
+          placeholder="Enter your job description"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-medium mb-1">Upload File</label>
+        <input type="file" id="file" name="file" accept=".pdf,.docx,.png,.jpeg,.jpg" required
+          class="w-full border rounded-lg p-2 bg-gray-50 cursor-pointer" />
+      </div>
+
+      <button type="submit"
+        class="w-full bg-indigo-600 text-white py-2 rounded-lg font-semibold hover:bg-indigo-700 transition">
+        Submit
+      </button>
+
+      <p id="status" class="text-center mt-3 text-sm text-gray-600"></p>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const webhookUrl = 'https://agentai042.app.n8n.cloud/webhook-test/d3e15f92-7e82-4cc8-b30b-9692042523d0'; 
+
+      const formData = new FormData(form);
+
+      status.textContent = 'Uploading...';
+      status.classList.add('text-blue-500');
+
+      try {
+        const response = await fetch(webhookUrl, {
+          method: 'POST',
+          body: formData
+        });
+
+        if (response.ok) {
+          status.textContent = '✅ Submission successful!';
+          status.classList.replace('text-blue-500', 'text-green-600');
+          form.reset();
+        } else {
+          status.textContent = '❌ Error submitting form.';
+          status.classList.replace('text-blue-500', 'text-red-600');
+        }
+      } catch (err) {
+        console.error(err);
+        status.textContent = '❌ Network error.';
+        status.classList.replace('text-blue-500', 'text-red-600');
+      }
+    });
+  </script>
+</body>
+</html>
